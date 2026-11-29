@@ -9,9 +9,9 @@
 
 ## 👨‍💻 About Me
 
-- 🏢 Implementation Manager at **eSmartSoft Information Technology**.
-- 👥 Previously led implementation teams as **Implementation Team Leader (Jan 2019–Dec 2024)**.
-- 🎯 Interested in **Implementation Team Leader** opportunities.
+- 🏢 Implementation Manager at **eSmartSoft Information Technology** (June 2026–Present).
+- 👥 Previously led implementation teams as **Implementation Team Leader (Jan 2020–May 2026)**.
+- 🎯 Career progression at eSmartSoft: **Customer Support Junior (Jan 2007–Dec 2009)** → **Customer Support Senior (Jan 2010–Dec 2012)** → **Customer Support Team Leader (Jan 2013–Dec 2019)** → **Implementation Team Leader (Jan 2020–May 2026)** → **Implementation Manager (June 2026–Present)**.
 - 🚀 More than 19 years of progressive experience across Customer Support, Customer Support Team Leader, Implementation Team Leader, and Implementation Manager roles, leading enterprise system deployments.
 - 🧩 Lead multi-phase deployments, environment setup, integrations, testing, and end-user training.
 - 🏛️ Worked with clients in telecommunications, education, government, and the private sector.
@@ -52,6 +52,7 @@
 ---
 
 💬 Interested in enterprise systems, workflow automation, and reliable software rollouts. [Connect with me on LinkedIn](https://www.linkedin.com/in/george-adel-a3523a5a/).
+
 
 
 
