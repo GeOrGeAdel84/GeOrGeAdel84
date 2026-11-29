@@ -1,4 +1,4 @@
-<h1 align="center">Hi, I'm George Adel Naguib 👋</h1>
+<h1 align="center">Hi, I'm GeOrGe Adel Naguib 👋</h1>
 <h3 align="center">Implementation Manager | Team Leadership | Enterprise Software Delivery</h3>
 
 <p align="center">
