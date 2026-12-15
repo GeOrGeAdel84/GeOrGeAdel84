@@ -2,7 +2,7 @@
 <h3 align="center">Implementation Manager | Team Leadership | Enterprise Software Delivery</h3>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/george-adel-a3523a5a/">
+  <a href="https://www.linkedin.com/in/georgeadelnaguib/">
     <img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
   </a>
 </p>
@@ -51,7 +51,7 @@
 
 ---
 
-💬 Interested in enterprise systems, workflow automation, and reliable software rollouts. [Connect with me on LinkedIn](https://www.linkedin.com/in/george-adel-a3523a5a/).
+💬 Interested in enterprise systems, workflow automation, and reliable software rollouts. [Connect with me on LinkedIn](https://www.linkedin.com/in/georgeadelnaguib/).
 
 
 
