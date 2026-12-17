@@ -42,6 +42,7 @@ jobs:
           PALETTE=dark  CARDS_DIR=docs/cards/red   SUFFIX=dark node profile/render.mjs
           PALETTE=green CARDS_DIR=docs/cards/green SUFFIX=dark node profile/render.mjs
           PALETTE=blue  CARDS_DIR=docs/cards/blue  SUFFIX=dark node profile/render.mjs
+          PALETTE=mix   CARDS_DIR=docs/cards/mix   SUFFIX=dark node profile/render.mjs
 
       - name: Commit if anything changed
         run: |

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeOrGe Adel — profile cards, pick a colour</title>
-<meta name="description" content="The animated profile cards, with a colour switcher. Pick red, green or blue and the whole set changes.">
+<meta name="description" content="The animated profile cards, with a colour switcher. Pick red, green, blue or the mix and the whole set changes.">
 <style>
   :root{
     color-scheme: dark;
@@ -68,8 +68,9 @@
       <button class="sw" data-p="red" style="--c:#E1141A" aria-pressed="false"><span class="dot"></span>Red</button>
       <button class="sw" data-p="green" style="--c:#18B84E" aria-pressed="false"><span class="dot"></span>Green</button>
       <button class="sw" data-p="blue" style="--c:#1687C8" aria-pressed="false"><span class="dot"></span>Blue</button>
+      <button class="sw" data-p="mix" style="--c:linear-gradient(135deg,#E1141A,#18B84E 50%,#1687C8)" aria-pressed="false"><span class="dot"></span>Mix</button>
     </div>
-    <p class="hint">Your choice stays on this device. The blended palette lands here once it is picked.</p>
+    <p class="hint">Your choice stays on this device. Mix blends the three.</p>
   </header>
 
   <main id="cards">
