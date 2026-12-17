@@ -1,7 +1,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg">
-  <img src="profile/cards/header-dark.svg" alt="GEORGE — Implementation Manager at eSmartSoft, CAIRO, EGYPT" width="100%">
+  <img src="profile/cards/header-dark.svg" alt="GeOrGe Adel — Implementation Manager at eSmartSoft, CAIRO, EGYPT" width="100%">
 </picture>
 </p>
 

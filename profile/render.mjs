@@ -39,6 +39,30 @@ const THEMES = {
   },
 };
 
+// Alternative dark palettes, same tonal ramp as `dark`: near-black ground, a
+// dark mid step, a saturated bright step, and a lighter accent for the glint.
+THEMES.green = {
+  bg: '#07110A',
+  border: '#172A1D',
+  text: '#F4FBF6',
+  muted: '#8CA898',
+  panel: '#0B170E',
+  glint: '#57FF9B',
+  shades: ['#0A140C', '#0C3A18', '#0F6B2B', '#18B84E', '#57FF9B'],
+  portrait: ['#0A140C', '#0C3315', '#0F4E20', '#12682C', '#158A3A', '#1BBF55', '#57FF9B'],
+};
+
+THEMES.blue = {
+  bg: '#071019',
+  border: '#172736',
+  text: '#F2F8FD',
+  muted: '#8DA0B2',
+  panel: '#0B151F',
+  glint: '#5CC6FF',
+  shades: ['#0A131C', '#0C2F46', '#115A82', '#1687C8', '#5CC6FF'],
+  portrait: ['#0A131C', '#0C2A40', '#0F3F5E', '#12567C', '#1570A0', '#1B9FD6', '#5CC6FF'],
+};
+
 /* ------------------------------------------------------------------ helpers */
 
 const MONO = 0.6;
@@ -294,6 +318,13 @@ const PIXEL = {
   '?': '.###.,#...#,....#,...#.,..#..,.....,..#..',
   '+': '.....,..#..,..#..,#####,..#..,..#..,.....',
   '%': '#...#,...#.,..#..,..#..,.#...,#...#,.....',
+  // lowercase: x-height glyphs sit on rows 2-6, ascenders start at row 0.
+  // Only the letters a name needs are defined; anything else falls back to '?'.
+  e: '.....,.....,.###.,#...#,#####,#....,.###.',
+  o: '.....,.....,.###.,#...#,#...#,#...#,.###.',
+  r: '.....,.....,#.##.,##..#,#....,#....,#....',
+  d: '....#,....#,.####,#...#,#...#,#...#,.####',
+  l: '##...,.#...,.#...,.#...,.#...,.#...,.###.',
 };
 
 const glyph = (ch) => (PIXEL[ch] ?? PIXEL['?']).split(',');
@@ -365,41 +396,53 @@ function headerCard(theme, cfg, photoLevels) {
     parts.push(`<g class="pop"${delays(c * 20)}>${cells.join('')}</g>`);
   }
 
-  const name = String(cfg.name).slice(0, 8).toUpperCase();
-  const cols = name.length * 6 - 1;
   const avail = W - 440 - 40;
-  const ncell = Math.min(18, Math.floor(avail / cols));
   const nx = 440;
-  const ny = 100;
+  const nameFull = String(cfg.name).slice(0, 16);
+  const colsOf = (str) => str.length * 6 - 1;
+  const fit = (str) => Math.min(18, Math.floor(avail / colsOf(str)));
+  // The whole name on one line, cells sized so it always fits the 800px column.
+  const nameLines = [nameFull];
+  const ncell = Math.min(...nameLines.map(fit));
+  const lineGap = 18;
+  const lineH = 7 * ncell;
+  const blockH = nameLines.length * lineH + (nameLines.length - 1) * lineGap;
+  const ny = Math.round(88 + (270 - 88 - blockH) / 2);
+  const roleY = 288;
+  const locY = 322;
   const noiseRng = rng(`graph:${cfg.username}`);
 
-  for (let c = 0; c < cols; c += 1) {
-    const cells = [];
-    for (let r = 0; r < 7; r += 1) {
-      const shade = Math.floor(noiseRng() * 5);
-      cells.push(sq(nx + c * ncell, ny + r * ncell, ncell - 2.2, theme.shades[shade], { rx: 2.2 }));
+  let columnBase = 0;
+  nameLines.forEach((line, li) => {
+    const lineY = ny + li * (lineH + lineGap);
+    const cols = colsOf(line);
+    for (let c = 0; c < cols; c += 1) {
+      const cells = [];
+      for (let r = 0; r < 7; r += 1) {
+        const shade = Math.floor(noiseRng() * 5);
+        cells.push(sq(nx + c * ncell, lineY + r * ncell, ncell - 2.2, theme.shades[shade], { rx: 2.2 }));
+      }
+      parts.push(`<g class="noise" opacity="0"${delays((columnBase + c) * 14)}>${cells.join('')}</g>`);
     }
-    parts.push(`<g class="noise" opacity="0"${delays(c * 14)}>${cells.join('')}</g>`);
-  }
-
-  for (let c = 0; c < cols; c += 1) {
-    const gi = Math.floor(c / 6);
-    const gc = c % 6;
-    if (gc === 5) continue;
-    const rows = glyph(name[gi]);
-    const cells = [];
-    for (let r = 0; r < 7; r += 1) {
-      if (rows[r][gc] !== '#') continue;
-      cells.push(sq(nx + c * ncell, ny + r * ncell, ncell - 2.2, null, { rx: 2.2 }));
+    for (let c = 0; c < cols; c += 1) {
+      const gi = Math.floor(c / 6);
+      const gc = c % 6;
+      if (gc === 5) continue;
+      const rows = glyph(line[gi]);
+      const cells = [];
+      for (let r = 0; r < 7; r += 1) {
+        if (rows[r][gc] !== '#') continue;
+        cells.push(sq(nx + c * ncell, lineY + r * ncell, ncell - 2.2, null, { rx: 2.2 }));
+      }
+      if (!cells.length) continue;
+      const delay = [(700 + (columnBase + c) * 26), (2500 + (columnBase + c) * 26)];
+      parts.push(`<g class="name" fill="${theme.shades[4]}"${delays(delay)}>${cells.join('')}</g>`);
     }
-    if (!cells.length) continue;
-    parts.push(
-      `<g class="name" fill="${theme.shades[4]}"${delays([700 + c * 26, 2500 + c * 26])}>${cells.join('')}</g>`
-    );
-  }
+    columnBase += cols + 1;
+  });
 
-  parts.push(txt(440, 288, cut(cfg.role, 780, 22), { size: 22, fill: theme.text, cls: 'fade', delay: 1500 }));
-  parts.push(txt(440, 322, cfg.location, { size: 17, fill: theme.muted, cls: 'fade', delay: 1650 }));
+  parts.push(txt(440, roleY, cut(cfg.role, 780, 22), { size: 22, fill: theme.text, cls: 'fade', delay: 1500 }));
+  parts.push(txt(440, locY, cfg.location, { size: 17, fill: theme.muted, cls: 'fade', delay: 1650 }));
 
   const css = `${animCss(D)}
 .name{animation:pop ${D}s linear infinite,glint ${D}s linear infinite}
@@ -1097,10 +1140,15 @@ if (pngDir) await mkdir(pngDir, { recursive: true });
 let count = 0;
 let bytes = 0;
 
-for (const themeName of ['light', 'dark']) {
+const PALETTE = process.env.PALETTE; // preview only: render a single theme name
+const ONLY = process.env.ONLY; // preview only: render cards whose name starts with this
+const themeNames = PALETTE ? [PALETTE] : ['light', 'dark'];
+
+for (const themeName of themeNames) {
   const theme = THEMES[themeName];
   for (const build of builders) {
     const spec = build(theme);
+    if (ONLY && !spec.name.startsWith(ONLY)) continue;
     labels.set(spec.name, spec.label);
     const svg = await card(spec);
     const image = sharp(Buffer.from(svg));
@@ -1116,8 +1164,10 @@ for (const themeName of ['light', 'dark']) {
   }
 }
 
-await writeFile(path.join(ROOT, 'README.md'), readmeBody(cfg, labels, null));
-await writeFile(path.join(ROOT, 'preview.html'), previewPage(cfg, labels));
+if (!PALETTE && !ONLY) {
+  await writeFile(path.join(ROOT, 'README.md'), readmeBody(cfg, labels, null));
+  await writeFile(path.join(ROOT, 'preview.html'), previewPage(cfg, labels));
+}
 
 console.log(`Rendered ${count} SVGs → profile/cards/ (${Math.round(bytes / 1024)} KB total)`);
 console.log(`Wrote README.md and preview.html${data.sample ? ' (sample data)' : ''}`);
