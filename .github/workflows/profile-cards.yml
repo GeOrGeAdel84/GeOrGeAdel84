@@ -39,9 +39,9 @@ jobs:
 
       - name: Render palette sets for the colour switcher
         run: |
-          PALETTE=dark  CARDS_DIR=docs/cards/red   node profile/render.mjs
-          PALETTE=green CARDS_DIR=docs/cards/green node profile/render.mjs
-          PALETTE=blue  CARDS_DIR=docs/cards/blue  node profile/render.mjs
+          PALETTE=dark  CARDS_DIR=docs/cards/red   SUFFIX=dark node profile/render.mjs
+          PALETTE=green CARDS_DIR=docs/cards/green SUFFIX=dark node profile/render.mjs
+          PALETTE=blue  CARDS_DIR=docs/cards/blue  SUFFIX=dark node profile/render.mjs
 
       - name: Commit if anything changed
         run: |

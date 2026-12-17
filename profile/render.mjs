@@ -1287,6 +1287,7 @@ let bytes = 0;
 
 const PALETTE = process.env.PALETTE; // preview only: render a single theme name
 const CARDS_DIR = process.env.CARDS_DIR || CARDS; // palette sets for the Pages switcher
+const SUFFIX = process.env.SUFFIX || null; // output filename suffix for palette sets
 const ONLY = process.env.ONLY; // preview only: render cards whose name starts with this
 const themeNames = PALETTE ? [PALETTE] : ['light', 'dark'];
 
@@ -1302,7 +1303,7 @@ for (const themeName of themeNames) {
     if (meta.width !== spec.w || meta.height !== spec.h) {
       throw new Error(`${spec.name}-${themeName}.svg is ${meta.width}x${meta.height}, expected ${spec.w}x${spec.h}`);
     }
-    const out = path.join(CARDS_DIR, `${spec.name}-${themeName}.svg`);
+    const out = path.join(CARDS_DIR, `${spec.name}-${SUFFIX || themeName}.svg`);
     await writeFile(out, svg);
     bytes += Buffer.byteLength(svg);
     count += 1;
