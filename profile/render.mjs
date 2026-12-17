@@ -28,6 +28,8 @@ const THEMES = {
     portrait: ['#F1E2DD', '#F7C6BF', '#F3A79F', '#F08A80', '#E1141A', '#B70E14', '#9A0B10'],
   },
   dark: {
+    portraitWhite: true,
+    portraitPanel: '#FFFFFF',
     bg: '#140A0B',
     border: '#2E1A1C',
     text: '#FBF3EC',
@@ -42,6 +44,8 @@ const THEMES = {
 // Alternative dark palettes, same tonal ramp as `dark`: near-black ground, a
 // dark mid step, a saturated bright step, and a lighter accent for the glint.
 THEMES.green = {
+  portraitWhite: true,
+  portraitPanel: '#FFFFFF',
   bg: '#07110A',
   border: '#172A1D',
   text: '#F4FBF6',
@@ -53,6 +57,8 @@ THEMES.green = {
 };
 
 THEMES.blue = {
+  portraitWhite: true,
+  portraitPanel: '#FFFFFF',
   bg: '#071019',
   border: '#172736',
   text: '#F2F8FD',
@@ -163,6 +169,8 @@ THEMES.mixWhiteDark = {
 // Take C: the pick. Red portrait as it is live, name on the OKLCH spectrum ramp.
 THEMES.mix = {
   ...THEMES.dark,
+  portraitWhite: true,
+  portraitPanel: '#FFFFFF',
   nameGradient: true,
   nameColorFn: (t) => oklchToHex(0.72, 0.17, rampHue(t)),
   glintColorFn: (t) => oklchToHex(0.9, 0.09, rampHue(t)),
@@ -627,7 +635,7 @@ function headerCard(theme, cfg, photoLevels) {
   const parts = [];
 
   parts.push(
-    `<rect x="${r2(px - 8)}" y="${r2(py - 8)}" width="${r2(pcols * cell + 16)}" height="${r2(prows * cell + 16)}" rx="12" fill="${theme.panel}" stroke="${theme.border}" stroke-width="1.5"/>`
+    `<rect x="${r2(px - 8)}" y="${r2(py - 8)}" width="${r2(pcols * cell + 16)}" height="${r2(prows * cell + 16)}" rx="12" fill="${theme.portraitPanel || theme.panel}" stroke="${theme.border}" stroke-width="1.5"/>`
   );
 
   for (let c = 0; c < pcols; c += 1) {
