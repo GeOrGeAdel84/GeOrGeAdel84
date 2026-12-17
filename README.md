@@ -1,58 +1,78 @@
-<h1 align="center">Hi, I'm GeOrGe Adel Naguib 👋</h1>
-<h3 align="center">Implementation Manager | Team Leadership | Enterprise Software Delivery</h3>
-
 <p align="center">
-  <a href="https://www.linkedin.com/in/georgeadelnaguib/">
-    <img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
-  </a>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg">
+  <img src="profile/cards/header-dark.svg" alt="GEORGE — Implementation Manager at eSmartSoft, CAIRO, EGYPT" width="100%">
+</picture>
 </p>
 
-## 👨‍💻 About Me
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg">
+  <img src="profile/cards/about-dark.svg" alt="About — recent work as a git log graph" width="100%">
+</picture>
+</p>
 
-- 🏢 Implementation Manager at **eSmartSoft Information Technology** (June 2026–Present).
-- 👥 Previously led implementation teams as **Implementation Team Leader (Jan 2020–May 2026)**.
-- 🎯 Career progression at eSmartSoft: **Customer Support Junior (Jan 2007–Dec 2009)** → **Customer Support Senior (Jan 2010–Dec 2012)** → **Customer Support Team Leader (Jan 2013–Dec 2019)** → **Implementation Team Leader (Jan 2020–May 2026)** → **Implementation Manager (June 2026–Present)**.
-- 🚀 More than 19 years of progressive experience across Customer Support, Customer Support Team Leader, Implementation Team Leader, and Implementation Manager roles, leading enterprise system deployments.
-- 🧩 Lead multi-phase deployments, environment setup, integrations, testing, and end-user training.
-- 🏛️ Worked with clients in telecommunications, education, government, and the private sector.
-- 🌍 Delivered client training and application support in Egypt and Saudi Arabia.
-- 🎓 Technical Diploma.
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg">
+  <img src="profile/cards/stack-dark.svg" alt="Stack — 13 tools" width="100%">
+</picture>
+</p>
 
-## 🏆 Selected Projects & Solutions
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg">
+  <img src="profile/cards/stats-dark.svg" alt="Stats — 16 commits, 0 PRs, 0 issues, 0 stars, 3 repos" width="49%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg">
+  <img src="profile/cards/languages-dark.svg" alt="Languages — HTML 93.3%, PowerShell 6.7%" width="49%">
+</picture>
+</p>
 
-- **National Telecom Regulatory Authority (NTRA)** — implementation and support for tariff, objectives, VAS, ticketing, and inspection management systems.
-- **Smart Surveillance RFID System** — automated vehicle monitoring solution for Egypt's Ministry of Interior.
-- **Smart LMS deployments** — learning management implementations for Nahda University, Badya University, Memphis University, East Capital University, and the Military Technological College.
-- **Visitor Management System** — visitor registration and tracking for Egyptian Media Production City.
-- **Smart Applications** — collaboration, workflow, meetings, correspondence, teams, ticketing, book, and magazine solutions.
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg">
+  <img src="profile/cards/streak-dark.svg" alt="Contributions — 20 total, current streak 0 days, longest 2 days" width="100%">
+</picture>
+</p>
 
-## 🛠️ Skills & Technologies
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-light.svg">
+  <img src="profile/cards/projects-dark.svg" alt="Projects — 2 repositories" width="100%">
+</picture>
+</p>
 
-### Implementation & Leadership
+<p align="center">
+<a href="https://github.com/GeOrGeAdel84/GA-Memory-Cleaner"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-1-light.svg">
+  <img src="profile/cards/project-1-dark.svg" alt="GA-Memory-Cleaner — A Windows RAM monitor and working-set cleaner with a desktop app and optional background service." width="49%">
+</picture></a>
+<a href="https://github.com/GeOrGeAdel84/GeOrGeAdel84"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-2-light.svg">
+  <img src="profile/cards/project-2-dark.svg" alt="GeOrGeAdel84 — Profile and portfolio, rendered as animated SVG cards built from rounded squares." width="49%">
+</picture></a>
+</p>
 
-`Enterprise Software Implementation` · `Project Coordination` · `Team Supervision` · `Deployment Planning` · `User Acceptance Testing` · `User Training` · `Customer Support` · `Workflow Management` · `Issue Analysis`
+<p align="center">
+<a href="https://github.com/GeOrGeAdel84"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-github-light.svg">
+  <img src="profile/cards/link-github-dark.svg" alt="GitHub — https://github.com/GeOrGeAdel84" width="23%">
+</picture></a>
+<a href="https://www.linkedin.com/in/georgeadelnaguib/"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-linkedin-light.svg">
+  <img src="profile/cards/link-linkedin-dark.svg" alt="LinkedIn — https://www.linkedin.com/in/georgeadelnaguib/" width="23%">
+</picture></a>
+<a href="mailto:GeOrGeAdel84@users.noreply.github.com"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-email-light.svg">
+  <img src="profile/cards/link-email-dark.svg" alt="Email — mailto:GeOrGeAdel84@users.noreply.github.com" width="23%">
+</picture></a>
+</p>
 
-### Platforms & Infrastructure
-
-`Linux` · `Red Hat` · `CentOS` · `Ubuntu` · `AlmaLinux` · `IBM WebSphere` · `Java Applications` · `Kubernetes`
-
-### Databases & Reporting
-
-`Informix` · `DB2` · `MySQL` · `Oracle` · `SQL Server` · `Cognos` · `Crystal Reports` · `Smart Reports`
-
-### Tools
-
-`Jira` · `Taiga` · `Postman` · `Smart Workflow Designer`
-
-## 🌐 Languages
-
-- **Arabic:** Native
-- **English:** Good
-
----
-
-💬 Interested in enterprise systems, workflow automation, and reliable software rollouts. [Connect with me on LinkedIn](https://www.linkedin.com/in/georgeadelnaguib/).
-
-
-
-
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/footer-light.svg">
+  <img src="profile/cards/footer-dark.svg" alt="Footer — git push origin main, everything up-to-date" width="100%">
+</picture>
+</p>

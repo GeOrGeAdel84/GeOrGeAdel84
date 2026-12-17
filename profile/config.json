@@ -1,0 +1,53 @@
+{
+  "username": "GeOrGeAdel84",
+  "name": "GEORGE",
+  "role": "Implementation Manager at eSmartSoft",
+  "location": "CAIRO, EGYPT",
+  "photo": "profile/assets/photo.jpg",
+
+  "about": [
+    { "message": "GA-Memory-Cleaner shipped: a Windows RAM monitor and cleaner", "date": "2026-12-01" },
+    { "message": "Started the profile and portfolio repository", "date": "2026-11-29" },
+    { "message": "Implementation Manager at eSmartSoft Information Technology", "date": "2026-06-01" },
+    { "message": "Implementation Team Leader, leading enterprise deployments", "date": "2020-01-01" }
+  ],
+
+  "stack": [
+    "Linux",
+    "Red Hat",
+    "CentOS",
+    "Ubuntu",
+    "AlmaLinux",
+    "Kubernetes",
+    "Java",
+    "MySQL",
+    "Jira",
+    "Postman",
+    "Git",
+    "GitHub",
+    "PowerShell"
+  ],
+
+  "projects": [
+    {
+      "name": "GA-Memory-Cleaner",
+      "url": "https://github.com/GeOrGeAdel84/GA-Memory-Cleaner",
+      "description": "A Windows RAM monitor and working-set cleaner with a desktop app and optional background service.",
+      "language": "PowerShell",
+      "tags": ["PowerShell", "Windows", "Desktop"]
+    },
+    {
+      "name": "GeOrGeAdel84",
+      "url": "https://github.com/GeOrGeAdel84/GeOrGeAdel84",
+      "description": "Profile and portfolio, rendered as animated SVG cards built from rounded squares.",
+      "language": "Markdown",
+      "tags": ["Profile", "SVG", "Animation"]
+    }
+  ],
+
+  "links": {
+    "github": "https://github.com/GeOrGeAdel84",
+    "linkedin": "https://www.linkedin.com/in/georgeadelnaguib/",
+    "email": "mailto:GeOrGeAdel84@users.noreply.github.com"
+  }
+}
