@@ -31,7 +31,7 @@
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg">
-  <img src="profile/cards/languages-dark.svg" alt="Languages — HTML 88.6%, PowerShell 6.3%, JavaScript 5.0%" width="49%">
+  <img src="profile/cards/languages-dark.svg" alt="Languages — HTML 86.7%, JavaScript 7.1%, PowerShell 6.2%" width="49%">
 </picture>
 </p>
 
