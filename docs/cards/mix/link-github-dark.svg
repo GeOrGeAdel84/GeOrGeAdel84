@@ -36,7 +36,7 @@ text{font-family:JBM,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-
   95%,100%{opacity:0;transform:translateY(14px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .pop,.drop,.flip,.fade,.row,.glint,.name,.noise,.sweep,.bar,.note,.line{animation:none!important}
+  .pop,.drop,.flip,.fade,.row,.glint,.name,.noise,.sweep,.bar,.note,.line,.scan{animation:none!important}
 }
 .pop{animation:pop 10s linear infinite}
 .drop{animation:drop 10s linear infinite}
