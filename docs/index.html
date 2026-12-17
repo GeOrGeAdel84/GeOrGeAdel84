@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeOrGe Adel — profile cards, pick a colour</title>
+<meta name="description" content="The animated profile cards, with a colour switcher. Pick red, green or blue and the whole set changes.">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#08080A;
+    --panel:#101014;
+    --line:#232329;
+    --ink:#EDEDF1;
+    --dim:#9AA1AC;
+    --accent:#E1141A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 16px 64px;
+  }
+  .wrap{max-width:1012px;margin:0 auto}
+  header{text-align:center;margin-bottom:22px}
+  h1{font-size:20px;letter-spacing:.06em;margin:0 0 6px}
+  .sub{margin:0;color:var(--dim);font-size:13px}
+  .swatches{display:flex;justify-content:center;gap:14px;margin:20px 0 10px;flex-wrap:wrap}
+  .sw{
+    appearance:none;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    padding:10px 14px;border-radius:999px;display:flex;align-items:center;gap:9px;
+    cursor:pointer;transition:border-color .15s ease, transform .15s ease;
+    min-height:44px;
+  }
+  .sw:hover{border-color:#3a3a44}
+  .sw:active{transform:scale(.98)}
+  .sw .dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+  .sw.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .hint{margin:6px 0 0;color:var(--dim);font-size:11.5px;text-align:center}
+  main{margin-top:26px;display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row > .cell{flex:1 1 100%}
+  .row > .half{flex:1 1 calc(50% - 4px)}
+  .row > .quarter{flex:1 1 calc(25% - 6px)}
+  img{display:block;width:100%;height:auto;border-radius:10px}
+  a.cell{display:block}
+  footer{margin-top:34px;text-align:center;color:var(--dim);font-size:11.5px;line-height:1.9}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+  @media (max-width:560px){
+    body{padding:20px 10px 48px}
+    .row > .half,.row > .quarter{flex:1 1 100%}
+    .swatches{gap:8px}
+    .sw{padding:9px 12px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>GeOrGe Adel</h1>
+    <p class="sub">Profile cards. Pick a colour, the whole set changes.</p>
+    <div class="swatches" role="group" aria-label="Colour palette">
+      <button class="sw" data-p="red" style="--c:#E1141A" aria-pressed="false"><span class="dot"></span>Red</button>
+      <button class="sw" data-p="green" style="--c:#18B84E" aria-pressed="false"><span class="dot"></span>Green</button>
+      <button class="sw" data-p="blue" style="--c:#1687C8" aria-pressed="false"><span class="dot"></span>Blue</button>
+    </div>
+    <p class="hint">Your choice stays on this device. The blended palette lands here once it is picked.</p>
+  </header>
+
+  <main id="cards">
+    <div class="row"><div class="cell"><img data-card="header" alt="GeOrGe Adel, Implementation Manager at eSmartSoft, CAIRO, EGYPT"></div></div>
+    <div class="row"><div class="cell"><img data-card="about" alt="About, recent work as a git log graph" loading="lazy"></div></div>
+    <div class="row"><div class="cell"><img data-card="stack" alt="Stack, 13 tools" loading="lazy"></div></div>
+    <div class="row">
+      <div class="half"><img data-card="stats" alt="Stats" loading="lazy"></div>
+      <div class="half"><img data-card="languages" alt="Languages" loading="lazy"></div>
+    </div>
+    <div class="row"><div class="cell"><img data-card="streak" alt="Contributions" loading="lazy"></div></div>
+    <div class="row"><div class="cell"><img data-card="projects" alt="Projects" loading="lazy"></div></div>
+    <div class="row">
+      <a class="half" href="https://github.com/GeOrGeAdel84/GA-Memory-Cleaner"><img data-card="project-1" alt="GA-Memory-Cleaner" loading="lazy"></a>
+      <a class="half" href="https://github.com/GeOrGeAdel84/GeOrGeAdel84"><img data-card="project-2" alt="GeOrGeAdel84" loading="lazy"></a>
+    </div>
+    <div class="row">
+      <a class="quarter" href="https://github.com/GeOrGeAdel84"><img data-card="link-github" alt="GitHub" loading="lazy"></a>
+      <a class="quarter" href="https://www.linkedin.com/in/georgeadelnaguib"><img data-card="link-linkedin" alt="LinkedIn" loading="lazy"></a>
+      <a class="quarter" href="mailto:george.adel.naguib@gmail.com"><img data-card="link-email" alt="Email" loading="lazy"></a>
+    </div>
+    <div class="row"><div class="cell"><img data-card="footer" alt="Footer" loading="lazy"></div></div>
+  </main>
+
+  <footer>
+    Same cards as the profile README, drawn as animated SVG.<br>
+    <a href="https://github.com/GeOrGeAdel84/GeOrGeAdel84">Back to the repository</a>
+  </footer>
+</div>
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('img[data-card]'));
+  var sws = Array.prototype.slice.call(document.querySelectorAll('.sw'));
+  var palettes = sws.map(function (b) { return b.dataset.p; });
+
+  function apply(p, remember) {
+    if (palettes.indexOf(p) < 0) p = 'red';
+    cards.forEach(function (img) {
+      var next = 'cards/' + p + '/' + img.dataset.card + '-dark.svg';
+      if (img.getAttribute('src') !== next) img.setAttribute('src', next);
+    });
+    sws.forEach(function (b) {
+      var on = b.dataset.p === p;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.documentElement.style.setProperty('--accent', getComputedStyle(document.querySelector('.sw[data-p="' + p + '"] .dot')).backgroundColor);
+    if (remember) {
+      try { localStorage.setItem('card-palette', p); } catch (e) {}
+      if (history.replaceState) history.replaceState(null, '', '#' + p);
+    }
+  }
+
+  sws.forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.p, true); });
+  });
+
+  var initial = (location.hash || '').replace('#', '');
+  if (palettes.indexOf(initial) < 0) {
+    try { initial = localStorage.getItem('card-palette') || 'red'; } catch (e) { initial = 'red'; }
+  }
+  apply(initial, false);
+})();
+</script>
+</body>
+</html>

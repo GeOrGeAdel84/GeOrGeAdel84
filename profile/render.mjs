@@ -63,6 +63,143 @@ THEMES.blue = {
   portrait: ['#0A131C', '#0C2A40', '#0F3F5E', '#12567C', '#1570A0', '#1B9FD6', '#5CC6FF'],
 };
 
+/* ---------- blend palettes: perceptual ramp helpers (preview) ---------- */
+function oklchToHex(L, C, hDeg) {
+  const enc = (x) => {
+    x = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(Math.max(x, 0), 1 / 2.4) - 0.055;
+    return Math.round(Math.min(1, Math.max(0, x)) * 255);
+  };
+  const at = (c) => {
+    const h = (hDeg * Math.PI) / 180;
+    const a = c * Math.cos(h);
+    const b = c * Math.sin(h);
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s2 = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s2,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s2,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s2,
+    ];
+  };
+  let c = C;
+  for (let k = 0; k < 24; k += 1) {
+    const rgb = at(c);
+    if (rgb.every((v) => v >= -0.0015 && v <= 1.0015)) break;
+    c *= 0.94;
+  }
+  const [r, g, b] = at(c);
+  return `#${[enc(r), enc(g), enc(b)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+// hue path red -> yellow -> green -> cyan -> blue: keeps chroma up, no brown mid
+const RAMP_H0 = 27, RAMP_H1 = 258;
+const rampHue = (t) => RAMP_H0 + (RAMP_H1 - RAMP_H0) * Math.min(1, Math.max(0, t));
+
+THEMES.ramp = {
+  bg: '#0A0A0C',
+  border: '#23232B',
+  text: '#F4F4F7',
+  muted: '#9AA1AC',
+  panel: '#111114',
+  glint: '#FFFFFF',
+  nameGradient: true,
+  shades: ['#1C1C20', '#3A3A42', '#6E6E78', '#A9A9B2', '#F2F2F5'],
+  portrait: [0, 1, 2, 3, 4, 5, 6].map((i) =>
+    oklchToHex([0.2, 0.31, 0.4, 0.48, 0.57, 0.65, 0.76][i], [0.12, 0.14, 0.15, 0.16, 0.16, 0.15, 0.13][i], rampHue(i / 6))
+  ),
+  nameColorFn: (t) => oklchToHex(0.72, 0.17, rampHue(t)),
+  glintColorFn: (t) => oklchToHex(0.9, 0.09, rampHue(t)),
+  portraitColorFn: (level, t) =>
+    oklchToHex([0.2, 0.31, 0.4, 0.48, 0.57, 0.65, 0.76][level], [0.12, 0.14, 0.15, 0.16, 0.16, 0.15, 0.13][level], rampHue(t)),
+};
+
+THEMES.rampLight = {
+  bg: '#F8F5F3',
+  border: '#E1DAD5',
+  text: '#17181C',
+  muted: '#5A6068',
+  panel: '#FFFFFF',
+  glint: '#111111',
+  nameGradient: true,
+  shades: ['#E6E1DC', '#C9C2BC', '#9C948C', '#6B635B', '#2A2A2E'],
+  portrait: [0, 1, 2, 3, 4, 5, 6].map((i) =>
+    oklchToHex([0.93, 0.84, 0.74, 0.64, 0.55, 0.47, 0.38][i], [0.06, 0.09, 0.12, 0.14, 0.15, 0.15, 0.13][i], rampHue(i / 6))
+  ),
+  nameColorFn: (t) => oklchToHex(0.63, 0.17, rampHue(t)),
+  glintColorFn: (t) => oklchToHex(0.4, 0.12, rampHue(t)),
+  portraitColorFn: (level, t) =>
+    oklchToHex([0.93, 0.84, 0.74, 0.64, 0.55, 0.47, 0.38][level], [0.06, 0.09, 0.12, 0.14, 0.15, 0.15, 0.13][level], rampHue(t)),
+};
+
+// Take B: three hues kept apart. name red, portrait green, small accents blue.
+// Take C: the pick. Red portrait as it is live, name on the OKLCH spectrum ramp.
+THEMES.mix = {
+  ...THEMES.dark,
+  nameGradient: true,
+  nameColorFn: (t) => oklchToHex(0.72, 0.17, rampHue(t)),
+  glintColorFn: (t) => oklchToHex(0.9, 0.09, rampHue(t)),
+};
+
+// compressed hue path: the yellow band is where cream turns everything to
+// mustard, so it gets a short stretch of the name instead of a third of it.
+const RAMP_STOPS = [[0, 27], [0.18, 52], [0.34, 140], [0.58, 196], [1, 258]];
+function rampHueC(t) {
+  const x = Math.min(1, Math.max(0, t));
+  for (let i = 1; i < RAMP_STOPS.length; i += 1) {
+    const t1 = RAMP_STOPS[i][0];
+    const h1 = RAMP_STOPS[i][1];
+    const t0 = RAMP_STOPS[i - 1][0];
+    const h0 = RAMP_STOPS[i - 1][1];
+    if (x <= t1) return h0 + ((h1 - h0) * (x - t0)) / (t1 - t0);
+  }
+  return RAMP_STOPS[RAMP_STOPS.length - 1][1];
+}
+
+// light: the ramp has to sit on cream, so it is darkened and pulled back in
+// chroma. Yellow at low lightness is the olive trap, so the two candidates
+// below differ only in how far that is taken.
+THEMES.mixLightA = {
+  ...THEMES.light,
+  nameGradient: true,
+  nameColorFn: (t) => oklchToHex(0.45, 0.11, rampHue(t)),
+  glintColorFn: (t) => oklchToHex(0.6, 0.09, rampHue(t)),
+};
+THEMES.mixLightB = {
+  ...THEMES.light,
+  nameGradient: true,
+  nameColorFn: (t) => oklchToHex(0.42, 0.09, rampHueC(t)),
+  glintColorFn: (t) => oklchToHex(0.58, 0.08, rampHueC(t)),
+};
+THEMES.mixLightC = {
+  ...THEMES.light,
+  nameGradient: true,
+  nameColorFn: (t) => oklchToHex(0.5, 0.12, rampHueC(t)),
+  glintColorFn: (t) => oklchToHex(0.64, 0.1, rampHueC(t)),
+};
+
+THEMES.voices = {
+  bg: '#0A0A0C',
+  border: '#1C2A3A',
+  text: '#F2F5F8',
+  muted: '#6FA6CC',
+  panel: '#0E1216',
+  glint: '#5CC6FF',
+  shades: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'],
+  portrait: ['#0A140C', '#0C3315', '#0F4E20', '#12682C', '#158A3A', '#1BBF55', '#57FF9B'],
+};
+
+THEMES.voicesLight = {
+  bg: '#FAF6F3',
+  border: '#D8E0E8',
+  text: '#17181C',
+  muted: '#3E7CA6',
+  panel: '#FFFFFF',
+  glint: '#1687C8',
+  shades: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#B70E14'],
+  portrait: ['#E9F8EE', '#C8EED6', '#9ADFB2', '#62C98A', '#2FA968', '#17824A', '#0B5C33'],
+};
+
+
 /* ------------------------------------------------------------------ helpers */
 
 const MONO = 0.6;
@@ -391,7 +528,8 @@ function headerCard(theme, cfg, photoLevels) {
         theme === THEMES.dark
           ? Math.round(Math.pow(norm, DARK_GAMMA) * 6)
           : Math.round((1 - norm) * 6);
-      cells.push(sq(px + c * cell, py + r * cell, cell - pad, theme.portrait[level], { rx: 1.7 }));
+      const pfill = theme.portraitColorFn ? theme.portraitColorFn(level, c / (pcols - 1)) : theme.portrait[level];
+      cells.push(sq(px + c * cell, py + r * cell, cell - pad, pfill, { rx: 1.7 }));
     }
     parts.push(`<g class="pop"${delays(c * 20)}>${cells.join('')}</g>`);
   }
@@ -436,7 +574,13 @@ function headerCard(theme, cfg, photoLevels) {
       }
       if (!cells.length) continue;
       const delay = [(700 + (columnBase + c) * 26), (2500 + (columnBase + c) * 26)];
-      parts.push(`<g class="name" fill="${theme.shades[4]}"${delays(delay)}>${cells.join('')}</g>`);
+      const dl = Array.isArray(delay) ? delay.map((m) => `${m}ms`).join(',') : `${delay}ms`;
+      let fillAttr = `fill="${theme.shades[4]}" style="animation-delay:${dl}"`;
+      if (theme.nameColorFn) {
+        const t = cols > 1 ? c / (cols - 1) : 0;
+        fillAttr = `fill="${theme.nameColorFn(t)}" style="--c:${theme.nameColorFn(t)};--g:${theme.glintColorFn(t)};animation-delay:${dl}"`;
+      }
+      parts.push(`<g class="name" ${fillAttr}>${cells.join('')}</g>`);
     }
     columnBase += cols + 1;
   });
@@ -445,9 +589,9 @@ function headerCard(theme, cfg, photoLevels) {
   parts.push(txt(440, locY, cfg.location, { size: 17, fill: theme.muted, cls: 'fade', delay: 1650 }));
 
   const css = `${animCss(D)}
-.name{animation:pop ${D}s linear infinite,glint ${D}s linear infinite}
+.name{animation:${theme.nameColorFn ? `pop ${D}s linear infinite` : `pop ${D}s linear infinite,glint ${D}s linear infinite`}}
 .noise{animation:noise ${D}s linear infinite}
-@keyframes glint{0%,24%{fill:${theme.shades[4]}}29%{fill:${theme.glint}}34%,100%{fill:${theme.shades[4]}}}
+@keyframes glint{${theme.nameColorFn ? '0%,24%{fill:var(--c)}29%{fill:var(--g)}34%,100%{fill:var(--c)}' : `0%,24%{fill:${theme.shades[4]}}29%{fill:${theme.glint}}34%,100%{fill:${theme.shades[4]}}`}}
 @keyframes noise{0%{opacity:0}4%{opacity:.95}24%{opacity:.95}32%,100%{opacity:0}}`;
 
   return {
@@ -1117,6 +1261,7 @@ const data = await loadData(cfg);
 const photoLevels = await portraitLevels(path.join(ROOT, cfg.photo), 40);
 
 await mkdir(CARDS, { recursive: true });
+if (process.env.CARDS_DIR) await mkdir(process.env.CARDS_DIR, { recursive: true });
 
 const builders = [
   (theme) => headerCard(theme, cfg, photoLevels),
@@ -1141,6 +1286,7 @@ let count = 0;
 let bytes = 0;
 
 const PALETTE = process.env.PALETTE; // preview only: render a single theme name
+const CARDS_DIR = process.env.CARDS_DIR || CARDS; // palette sets for the Pages switcher
 const ONLY = process.env.ONLY; // preview only: render cards whose name starts with this
 const themeNames = PALETTE ? [PALETTE] : ['light', 'dark'];
 
@@ -1156,7 +1302,7 @@ for (const themeName of themeNames) {
     if (meta.width !== spec.w || meta.height !== spec.h) {
       throw new Error(`${spec.name}-${themeName}.svg is ${meta.width}x${meta.height}, expected ${spec.w}x${spec.h}`);
     }
-    const out = path.join(CARDS, `${spec.name}-${themeName}.svg`);
+    const out = path.join(CARDS_DIR, `${spec.name}-${themeName}.svg`);
     await writeFile(out, svg);
     bytes += Buffer.byteLength(svg);
     count += 1;

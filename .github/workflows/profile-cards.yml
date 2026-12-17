@@ -37,11 +37,17 @@ jobs:
       - name: Render cards and README
         run: node profile/render.mjs
 
+      - name: Render palette sets for the colour switcher
+        run: |
+          PALETTE=dark  CARDS_DIR=docs/cards/red   node profile/render.mjs
+          PALETTE=green CARDS_DIR=docs/cards/green node profile/render.mjs
+          PALETTE=blue  CARDS_DIR=docs/cards/blue  node profile/render.mjs
+
       - name: Commit if anything changed
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md profile/cards
+          git add README.md profile/cards docs/cards
           if git diff --cached --quiet; then
             echo 'Nothing changed.'
             exit 0
