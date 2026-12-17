@@ -3,7 +3,11 @@
 </p>
 
 <p align="center">
-<a href="https://georgeadel84.github.io/GeOrGeAdel84/">These cards come in four colours, pick yours</a>
+<a href="https://georgeadel84.github.io/GeOrGeAdel84/docs/?palette=red"><img src="profile/cards/swatch-red.svg" width="34" height="34" alt="red"></a>&nbsp;&nbsp;<a href="https://georgeadel84.github.io/GeOrGeAdel84/docs/?palette=green"><img src="profile/cards/swatch-green.svg" width="34" height="34" alt="green"></a>&nbsp;&nbsp;<a href="https://georgeadel84.github.io/GeOrGeAdel84/docs/?palette=blue"><img src="profile/cards/swatch-blue.svg" width="34" height="34" alt="blue"></a>&nbsp;&nbsp;<a href="https://georgeadel84.github.io/GeOrGeAdel84/docs/?palette=mix"><img src="profile/cards/swatch-mix.svg" width="34" height="34" alt="mix"></a>
+</p>
+
+<p align="center">
+<a href="https://georgeadel84.github.io/GeOrGeAdel84/docs/">These cards come in four colours, pick yours</a>
 </p>
 
 <p align="center">

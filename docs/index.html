@@ -128,11 +128,17 @@
     b.addEventListener('click', function () { apply(b.dataset.p, true); });
   });
 
-  var initial = (location.hash || '').replace('#', '');
+  // A link can name the palette directly: ?palette=green opens green.
+  var wanted = '';
+  try { wanted = (new URLSearchParams(location.search).get('palette') || '').toLowerCase(); } catch (e) {}
+  var initial = palettes.indexOf(wanted) >= 0 ? wanted : (location.hash || '').replace('#', '');
   if (palettes.indexOf(initial) < 0) {
     try { initial = localStorage.getItem('card-palette') || 'red'; } catch (e) { initial = 'red'; }
   }
   apply(initial, false);
+  if (palettes.indexOf(wanted) >= 0 && history.replaceState) {
+    history.replaceState(null, '', location.pathname + '#' + wanted);
+  }
 })();
 </script>
 </body>

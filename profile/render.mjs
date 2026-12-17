@@ -396,7 +396,7 @@ async function card({ w, h, theme, body, css, label }) {
   const text = body.replace(/<[^>]*>/g, '');
   const face = await fontFace(text);
   const style = `${face}\n${baseCss()}\n${css ?? ''}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">
 <style>${style}</style>
 <rect x="0.5" y="0.5" width="${r2(w - 1)}" height="${r2(h - 1)}" rx="18" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
 ${body}
@@ -730,6 +730,101 @@ function headerCard(theme, cfg, photoLevels) {
 @keyframes noise{0%{opacity:0}4%{opacity:.95}24%{opacity:.95}32%,100%{opacity:0}}
 .scan{animation:scan ${D}s linear infinite}
 @keyframes scan{0%{transform:translateX(0)}100%{transform:translateX(${r2(scanSpan + 2 * scanW)}px)}}`;
+
+  return {
+    name: 'header',
+    w: W,
+    h: H,
+    theme,
+    body: parts.join('\n'),
+    css,
+    label: `${cfg.name} — ${cfg.role}, ${cfg.location}`,
+  };
+}
+
+/* ------------------------------------------- hero card: the photograph itself */
+// The hero card carries George's own photograph beside his name. The JPEG is
+// embedded byte for byte at its natural size: no resampling, no crop of the
+// subject. The screenshot he sent has a strip of phone UI across the top; that
+// strip is clipped out of the viewport, the file itself is untouched.
+function headerCardReal(theme, cfg, photo) {
+  const D = 12;
+  const W = 1500;
+  const pad = 26;
+  const px = 36;
+  const py = 36;
+  const visH = photo.h - photo.clipTop;
+  const panelW = photo.w + pad * 2;
+  const panelH = visH + pad * 2;
+  const H = py * 2 + panelH;
+  const nx = px + panelW + 56;
+  const avail = W - nx - 44;
+  const parts = [];
+
+  parts.push(
+    `<rect x="${px}" y="${py}" width="${panelW}" height="${panelH}" rx="14" fill="#FFFFFF" stroke="${theme.border}" stroke-width="1.5"/>` +
+      `<defs><clipPath id="photo"><rect x="${px + pad}" y="${py + pad}" width="${photo.w}" height="${visH}" rx="4"/></clipPath></defs>` +
+      `<g clip-path="url(#photo)"><image x="${px + pad}" y="${py + pad - photo.clipTop}" width="${photo.w}" height="${photo.h}" preserveAspectRatio="none" href="data:image/jpeg;base64,${photo.b64}"/></g>`
+  );
+
+  const nameFull = String(cfg.name).slice(0, 16);
+  const colsOf = (str) => str.length * 6 - 1;
+  // The name is set on its own lines ("GeOrGe" / "Adel") so the cells can stay
+  // large next to a photograph this tall. Every glyph of the full name is drawn.
+  const nameLines = nameFull.split(/\s+/).filter(Boolean);
+  const widest = Math.max(...nameLines.map(colsOf));
+  const ncell = Math.min(18, Math.floor(avail / widest));
+  const lineH = 7 * ncell;
+  const lineGap = Math.round(ncell * 1.6);
+  const blockH = nameLines.length * lineH + (nameLines.length - 1) * lineGap;
+  const midY = Math.round(H / 2);
+  const ny = Math.round(midY - blockH / 2 - 20);
+  const roleY = ny + blockH + 62;
+  const locY = roleY + 36;
+  const noiseRng = rng(`graph:${cfg.username}`);
+
+  let columnBase = 0;
+  nameLines.forEach((line, li) => {
+    const lineY = ny + li * (lineH + lineGap);
+    const cols = colsOf(line);
+    for (let c = 0; c < cols; c += 1) {
+      const cells = [];
+      for (let r = 0; r < 7; r += 1) {
+        const shade = Math.floor(noiseRng() * 5);
+        cells.push(sq(nx + c * ncell, lineY + r * ncell, ncell - 2.2, theme.shades[shade], { rx: 2.2 }));
+      }
+      parts.push(`<g class="noise" opacity="0"${delays((columnBase + c) * 14)}>${cells.join('')}</g>`);
+    }
+    for (let c = 0; c < cols; c += 1) {
+      const gi = Math.floor(c / 6);
+      const gc = c % 6;
+      if (gc === 5) continue;
+      const rows = glyph(line[gi]);
+      const cells = [];
+      for (let r = 0; r < 7; r += 1) {
+        if (rows[r][gc] !== '#') continue;
+        cells.push(sq(nx + c * ncell, lineY + r * ncell, ncell - 2.2, null, { rx: 2.2 }));
+      }
+      if (!cells.length) continue;
+      const dl = `${700 + (columnBase + c) * 26}ms,${2500 + (columnBase + c) * 26}ms`;
+      let fillAttr = `fill="${theme.shades[4]}" style="animation-delay:${dl}"`;
+      if (theme.nameColorFn) {
+        const t = cols > 1 ? c / (cols - 1) : 0;
+        fillAttr = `fill="${theme.nameColorFn(t)}" style="--c:${theme.nameColorFn(t)};--g:${theme.glintColorFn(t)};animation-delay:${dl}"`;
+      }
+      parts.push(`<g class="name" ${fillAttr}>${cells.join('')}</g>`);
+    }
+    columnBase += cols + 1;
+  });
+
+  parts.push(txt(nx, roleY, cut(cfg.role, W - nx - 44, 24), { size: 24, fill: theme.text, cls: 'fade', delay: 1500 }));
+  parts.push(txt(nx, locY, cfg.location, { size: 18, fill: theme.muted, cls: 'fade', delay: 1650 }));
+
+  const css = `${animCss(D)}
+.name{animation:${theme.nameColorFn ? `pop ${D}s linear infinite` : `pop ${D}s linear infinite,glint ${D}s linear infinite`}}
+.noise{animation:noise ${D}s linear infinite}
+@keyframes glint{${theme.nameColorFn ? '0%,24%{fill:var(--c)}29%{fill:var(--g)}34%,100%{fill:var(--c)}' : `0%,24%{fill:${theme.shades[4]}}29%{fill:${theme.glint}}34%,100%{fill:${theme.shades[4]}}`}}
+@keyframes noise{0%{opacity:0}4%{opacity:.95}24%{opacity:.95}32%,100%{opacity:0}}`;
 
   return {
     name: 'header',
@@ -1342,10 +1437,17 @@ function readmeBody(cfg, labels, scheme) {
   const line = (inner) => `<p align="center">\n${inner}\n</p>`;
 
   blocks.push(line(picture('header', alt('header'), '100%', scheme || HEADER_SCHEME)));
+  const PAGES = 'https://georgeadel84.github.io/GeOrGeAdel84/docs/';
   blocks.push(
     line(
-      `<a href="https://georgeadel84.github.io/GeOrGeAdel84/">These cards come in four colours, pick yours</a>`
+      SWATCHES.map(
+        ([key]) =>
+          `<a href="${PAGES}?palette=${key}"><img src="profile/cards/swatch-${key}.svg" width="34" height="34" alt="${key}"></a>`
+      ).join('&nbsp;&nbsp;')
     )
+  );
+  blocks.push(
+    line(`<a href="${PAGES}">These cards come in four colours, pick yours</a>`)
   );
   blocks.push(line(picture('about', alt('about'), '100%', scheme)));
   blocks.push(line(picture('stack', alt('stack'), '100%', scheme)));
@@ -1402,6 +1504,9 @@ const cfg = JSON.parse(await readFile(path.join(HERE, 'config.json'), 'utf8'));
 const data = await loadData(cfg);
 const photoLevels = await portraitLevels(path.join(ROOT, cfg.photo), 40);
 const photoCut = await portraitCut(path.join(ROOT, cfg.photoCut || cfg.photo), 40);
+// The hero card's photograph: the original file, natural size, embedded as-is.
+const REAL_PHOTO = { file: 'profile/assets/photo-real.jpg', w: 590, h: 1280, clipTop: 145 };
+const realPhoto = { ...REAL_PHOTO, b64: (await readFile(path.join(ROOT, REAL_PHOTO.file))).toString('base64') };
 
 await mkdir(CARDS, { recursive: true });
 if (process.env.CARDS_DIR) await mkdir(process.env.CARDS_DIR, { recursive: true });
@@ -1417,7 +1522,7 @@ const HEADER_SCHEME = 'dark'; // the hero card is the dark one for everyone
 const builders = [
   (theme) => {
     const t = headerTheme(theme);
-    return headerCard(t, cfg, t.portraitWhite ? photoCut : photoLevels);
+    return headerCardReal(t, cfg, realPhoto);
   },
   (theme) => aboutCard(theme, cfg),
   (theme) => stackCard(theme, cfg),
@@ -1464,9 +1569,28 @@ for (const themeName of themeNames) {
   }
 }
 
+// Small colour squares for the README, one per palette, each linking to that
+// palette on the switcher page. GitHub strips scripts from a README, so a real
+// button cannot live there; these are links that open the page already set.
+const SWATCHES = [
+  ['red', '#E1141A'],
+  ['green', '#18B84E'],
+  ['blue', '#1687C8'],
+  ['mix', null],
+];
+function swatchSvg(colour) {
+  const fill = colour
+    ? `<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="${colour}"/>`
+    : `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E1141A"/><stop offset=".5" stop-color="#18B84E"/><stop offset="1" stop-color="#1687C8"/></linearGradient></defs><rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="url(#g)"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="colour palette"><title>colour palette</title>${fill}<rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1"/></svg>`;
+}
+
 if (!PALETTE && !ONLY) {
   await writeFile(path.join(ROOT, 'README.md'), readmeBody(cfg, labels, null));
   await writeFile(path.join(ROOT, 'preview.html'), previewPage(cfg, labels));
+  for (const [key, colour] of SWATCHES) {
+    await writeFile(path.join(CARDS, `swatch-${key}.svg`), swatchSvg(colour));
+  }
 }
 
 console.log(`Rendered ${count} SVGs → profile/cards/ (${Math.round(bytes / 1024)} KB total)`);
