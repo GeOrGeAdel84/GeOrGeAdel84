@@ -1,5 +1,5 @@
 <p align="center">
-<img src="profile/cards/header-dark.svg" alt="GeOrGe Adel — Implementation Manager at eSmartSoft, CAIRO, EGYPT" width="100%">
+<img src="profile/cards/header-dark.svg" alt="GeOrGe Adel — Implementation Manager at eSmartSoft, CAIRO, EGYPT" width="75%">
 </p>
 
 <p align="center">
