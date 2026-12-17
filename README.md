@@ -22,7 +22,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg">
-  <img src="profile/cards/stats-dark.svg" alt="Stats — 20 commits, 0 PRs, 0 issues, 0 stars, 3 repos" width="49%">
+  <img src="profile/cards/stats-dark.svg" alt="Stats — 20 commits, 0 PRs, 0 issues, 1 stars, 3 repos" width="49%">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg">

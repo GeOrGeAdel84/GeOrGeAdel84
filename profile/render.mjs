@@ -132,6 +132,34 @@ THEMES.rampLight = {
 };
 
 // Take B: three hues kept apart. name red, portrait green, small accents blue.
+// Take D: the subject lifted onto a white ground, red ramp on him, name in the
+// deep mixed ramp. Two grounds: the light card, and the dark card carrying a
+// white portrait panel like a print on a dark wall.
+THEMES.mixWhite = {
+  bg: '#FFFFFF',
+  border: '#E9E9EC',
+  text: '#17181C',
+  muted: '#6A6A72',
+  panel: '#FFFFFF',
+  glint: '#111111',
+  portraitWhite: true,
+  nameGradient: true,
+  shades: ['#E6E1DC', '#C9C2BC', '#9C948C', '#6B635B', '#2A2A2E'],
+  portrait: THEMES.dark.portrait,
+  nameColorFn: (t) => oklchToHex(0.42, 0.1, rampHueC(t)),
+  glintColorFn: (t) => oklchToHex(0.6, 0.08, rampHueC(t)),
+};
+
+THEMES.mixWhiteDark = {
+  ...THEMES.dark,
+  panel: '#FFFFFF',
+  border: '#2E2E36',
+  portraitWhite: true,
+  nameGradient: true,
+  nameColorFn: (t) => oklchToHex(0.72, 0.17, rampHue(t)),
+  glintColorFn: (t) => oklchToHex(0.9, 0.09, rampHue(t)),
+};
+
 // Take C: the pick. Red portrait as it is live, name on the OKLCH spectrum ramp.
 THEMES.mix = {
   ...THEMES.dark,
@@ -342,7 +370,7 @@ function baseCss() {
 .pop,.drop,.flip,.fade,.row,.name{transform-box:fill-box;transform-origin:center}
 ${KEYFRAMES}
 @media (prefers-reduced-motion:reduce){
-  .pop,.drop,.flip,.fade,.row,.glint,.name,.noise,.sweep,.bar,.note,.line{animation:none!important}
+  .pop,.drop,.flip,.fade,.row,.glint,.name,.noise,.sweep,.bar,.note,.line,.scan{animation:none!important}
 }`;
 }
 
@@ -500,6 +528,87 @@ async function portraitLevels(file, cols = 40) {
   return levels;
 }
 
+// Portrait lifted off its backdrop: same 40-column grid, plus a per-cell mask
+// and percentile contrast so the face keeps its features at grid resolution.
+async function portraitCut(file, cols = 40) {
+  const meta = await sharp(file).metadata();
+  const rows = Math.max(1, Math.round((cols * meta.height) / meta.width));
+  const { data, info } = await sharp(file)
+    .resize(cols, rows, { fit: 'cover' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const n = cols * rows;
+  const lum = new Array(n);
+  const on = new Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const o = i * info.channels;
+    on[i] = data[o + 3] / 255 > 0.45;
+    lum[i] = 0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2];
+  }
+  const seen = new Uint8Array(n);
+  let keep = new Set();
+  for (let i = 0; i < n; i += 1) {
+    if (!on[i] || seen[i]) continue;
+    const stack = [i];
+    const comp = [];
+    seen[i] = 1;
+    while (stack.length) {
+      const k = stack.pop();
+      comp.push(k);
+      const r = Math.floor(k / cols);
+      const c = k % cols;
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        const q = nr * cols + nc;
+        if (on[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+      }
+    }
+    if (comp.length > keep.size) keep = new Set(comp);
+  }
+  // prune nubs: a cell with fewer than two orthogonal neighbours is a speck,
+  // not a shoulder. Two passes is enough for anything the matte leaves behind.
+  for (let pass = 0; pass < 2; pass += 1) {
+    const drop = [];
+    for (const k of keep) {
+      const r = Math.floor(k / cols);
+      const c = k % cols;
+      let n = 0;
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        if (keep.has(nr * cols + nc)) n += 1;
+      }
+      if (n < 2) drop.push(k);
+    }
+    if (!drop.length) break;
+    for (const k of drop) keep.delete(k);
+  }
+  // Contrast window from the upper part of the frame only: with a full-frame
+  // portrait the suit is half the cells and would flatten the face into two levels.
+  const upperRows = Math.round(rows * 0.55);
+  const upper = [...keep].filter((k) => Math.floor(k / cols) < upperRows);
+  const windowKeys = upper.length > 60 ? upper : [...keep];
+  const sorted = windowKeys.map((k) => lum[k]).sort((a, b) => a - b);
+  const at = (p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor((sorted.length - 1) * p)))];
+  const lo = at(0.08);
+  const hi = at(0.88);
+  const span = Math.max(1, hi - lo);
+  const levels = [];
+  for (let row = 0; row < rows; row += 1) {
+    const line = [];
+    for (let col = 0; col < cols; col += 1) {
+      const k = row * cols + col;
+      line.push(keep.has(k) ? Math.min(1, Math.max(0, (lum[k] - lo) / span)) : -1);
+    }
+    levels.push(line);
+  }
+  return levels;
+}
+
 /* ------------------------------------------------------------------ cards */
 
 const CARD_LABELS = new Map();
@@ -507,13 +616,14 @@ const CARD_LABELS = new Map();
 function headerCard(theme, cfg, photoLevels) {
   const D = 12;
   const W = FULL;
-  const H = 420;
   const pcols = 40;
   const prows = photoLevels.length;
   const cell = 7.8;
   const pad = 1.4;
   const px = 40;
   const py = 15;
+  // The card grows with the portrait so the whole frame fits uncropped.
+  const H = Math.max(420, Math.round(py + prows * cell + 16 + 24));
   const parts = [];
 
   parts.push(
@@ -524,8 +634,10 @@ function headerCard(theme, cfg, photoLevels) {
     const cells = [];
     for (let r = 0; r < prows; r += 1) {
       const norm = photoLevels[r][c];
-      const level =
-        theme === THEMES.dark
+      if (theme.portraitWhite && norm < 0) continue;
+      const level = theme.portraitWhite
+        ? Math.round(Math.min(1, Math.max(0, norm)) * 6)
+        : theme === THEMES.dark
           ? Math.round(Math.pow(norm, DARK_GAMMA) * 6)
           : Math.round((1 - norm) * 6);
       const pfill = theme.portraitColorFn ? theme.portraitColorFn(level, c / (pcols - 1)) : theme.portrait[level];
@@ -533,6 +645,20 @@ function headerCard(theme, cfg, photoLevels) {
     }
     parts.push(`<g class="pop"${delays(c * 20)}>${cells.join('')}</g>`);
   }
+
+  // Continuous, low amplitude: a soft scan bar crossing the portrait so the card
+  // is never completely still during the long hold. One element, 12s, no flash.
+  const scanW = 92;
+  const scanX0 = px - 8;
+  const scanSpan = pcols * cell + 16;
+  parts.push(
+    `<defs><linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">` +
+      `<stop offset="0" stop-color="${theme.glint}" stop-opacity="0"/>` +
+      `<stop offset="0.5" stop-color="${theme.glint}" stop-opacity="0.26"/>` +
+      `<stop offset="1" stop-color="${theme.glint}" stop-opacity="0"/>` +
+      `</linearGradient></defs>` +
+      `<g class="scan"><rect x="${r2(scanX0 - scanW * 1.5)}" y="${r2(py - 8)}" width="${scanW}" height="${r2(prows * cell + 16)}" fill="url(#scan)"/></g>`
+  );
 
   const avail = W - 440 - 40;
   const nx = 440;
@@ -545,9 +671,10 @@ function headerCard(theme, cfg, photoLevels) {
   const lineGap = 18;
   const lineH = 7 * ncell;
   const blockH = nameLines.length * lineH + (nameLines.length - 1) * lineGap;
-  const ny = Math.round(88 + (270 - 88 - blockH) / 2);
-  const roleY = 288;
-  const locY = 322;
+  const midY = Math.round(H / 2);
+  const ny = Math.round(midY - blockH / 2 - 34);
+  const roleY = ny + blockH + 60;
+  const locY = roleY + 34;
   const noiseRng = rng(`graph:${cfg.username}`);
 
   let columnBase = 0;
@@ -592,7 +719,9 @@ function headerCard(theme, cfg, photoLevels) {
 .name{animation:${theme.nameColorFn ? `pop ${D}s linear infinite` : `pop ${D}s linear infinite,glint ${D}s linear infinite`}}
 .noise{animation:noise ${D}s linear infinite}
 @keyframes glint{${theme.nameColorFn ? '0%,24%{fill:var(--c)}29%{fill:var(--g)}34%,100%{fill:var(--c)}' : `0%,24%{fill:${theme.shades[4]}}29%{fill:${theme.glint}}34%,100%{fill:${theme.shades[4]}}`}}
-@keyframes noise{0%{opacity:0}4%{opacity:.95}24%{opacity:.95}32%,100%{opacity:0}}`;
+@keyframes noise{0%{opacity:0}4%{opacity:.95}24%{opacity:.95}32%,100%{opacity:0}}
+.scan{animation:scan ${D}s linear infinite}
+@keyframes scan{0%{transform:translateX(0)}100%{transform:translateX(${r2(scanSpan + 2 * scanW)}px)}}`;
 
   return {
     name: 'header',
@@ -1259,12 +1388,23 @@ function previewPage(cfg, labels) {
 const cfg = JSON.parse(await readFile(path.join(HERE, 'config.json'), 'utf8'));
 const data = await loadData(cfg);
 const photoLevels = await portraitLevels(path.join(ROOT, cfg.photo), 40);
+const photoCut = await portraitCut(path.join(ROOT, cfg.photoCut || cfg.photo), 40);
 
 await mkdir(CARDS, { recursive: true });
 if (process.env.CARDS_DIR) await mkdir(process.env.CARDS_DIR, { recursive: true });
 
+const PALETTE = process.env.PALETTE; // preview only: render a single theme name
+
+// The profile README's hero card carries the white-ground portrait in both
+// themes: the light card is white-on-white, the dark card frames it as a print.
+// The colour switcher's palette sets keep their own palette.
+const headerTheme = (t) => (PALETTE ? t : t === THEMES.dark ? THEMES.mixWhiteDark : t === THEMES.light ? THEMES.mixWhite : t);
+
 const builders = [
-  (theme) => headerCard(theme, cfg, photoLevels),
+  (theme) => {
+    const t = headerTheme(theme);
+    return headerCard(t, cfg, t.portraitWhite ? photoCut : photoLevels);
+  },
   (theme) => aboutCard(theme, cfg),
   (theme) => stackCard(theme, cfg),
   (theme) => statsCard(theme, cfg, data),
@@ -1285,7 +1425,6 @@ if (pngDir) await mkdir(pngDir, { recursive: true });
 let count = 0;
 let bytes = 0;
 
-const PALETTE = process.env.PALETTE; // preview only: render a single theme name
 const CARDS_DIR = process.env.CARDS_DIR || CARDS; // palette sets for the Pages switcher
 const SUFFIX = process.env.SUFFIX || null; // output filename suffix for palette sets
 const ONLY = process.env.ONLY; // preview only: render cards whose name starts with this
