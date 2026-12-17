@@ -26,14 +26,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Enable Pages if it is off
+      # A workflow token can deploy to Pages but cannot create the Pages site,
+      # so this step is expected to fail until Pages is switched on once in
+      # Settings -> Pages. It does not fail the run: the deploy steps below
+      # simply wait for that to happen.
+      - name: Check Pages
+        id: pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        continue-on-error: true
+
+      - name: Note that Pages is off
+        if: steps.pages.outcome != 'success'
+        run: |
+          echo "### Pages is not enabled" >> "$GITHUB_STEP_SUMMARY"
+          echo "Turn it on once: Settings -> Pages -> Deploy from a branch -> main -> /docs -> Save." >> "$GITHUB_STEP_SUMMARY"
+          echo "This workflow deploys docs/ from then on." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outcome == 'success'
         with:
           path: docs
 
       - id: deployment
         uses: actions/deploy-pages@v4
+        if: steps.pages.outcome == 'success'
