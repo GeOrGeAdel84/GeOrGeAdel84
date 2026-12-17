@@ -749,37 +749,41 @@ function headerCard(theme, cfg, photoLevels) {
 // strip is clipped out of the viewport, the file itself is untouched.
 function headerCardReal(theme, cfg, photo) {
   const D = 12;
-  const W = 1500;
-  const pad = 26;
+  const pad = photo.bare ? 0 : 26;
   const px = 36;
   const py = 36;
-  const visH = photo.h - photo.clipTop;
-  const panelW = photo.w + pad * 2;
+  const scale = photo.scale || 1;
+  const pw = Math.round(photo.w * scale);
+  const ph = Math.round(photo.h * scale);
+  const clipTop = Math.round((photo.clipTop || 0) * scale);
+  const visH = ph - clipTop;
+  const panelW = pw + pad * 2;
   const panelH = visH + pad * 2;
   const H = py * 2 + panelH;
   const nx = px + panelW + 56;
+  const nameFull = String(cfg.name).slice(0, 16);
+  const colsOf = (str) => str.length * 6 - 1;
+  const widest = colsOf(nameFull);
+  const W = photo.cardW || Math.round(nx + 44 + widest * (photo.cell || 11));
   const avail = W - nx - 44;
   const parts = [];
 
   parts.push(
-    `<rect x="${px}" y="${py}" width="${panelW}" height="${panelH}" rx="14" fill="#FFFFFF" stroke="${theme.border}" stroke-width="1.5"/>` +
-      `<defs><clipPath id="photo"><rect x="${px + pad}" y="${py + pad}" width="${photo.w}" height="${visH}" rx="4"/></clipPath></defs>` +
-      `<g clip-path="url(#photo)"><image x="${px + pad}" y="${py + pad - photo.clipTop}" width="${photo.w}" height="${photo.h}" preserveAspectRatio="none" href="data:image/jpeg;base64,${photo.b64}"/></g>`
+    `<rect x="${px}" y="${py}" width="${panelW}" height="${panelH}" rx="12" fill="${photo.bare ? theme.panel : '#FFFFFF'}" stroke="${theme.border}" stroke-width="1.5"/>` +
+      `<defs><clipPath id="photo"><rect x="${px + pad + 1}" y="${py + pad + 1}" width="${pw - 2}" height="${visH - 2}" rx="11"/></clipPath></defs>` +
+      `<g clip-path="url(#photo)"><image x="${px + pad}" y="${py + pad - clipTop}" width="${pw}" height="${ph}" preserveAspectRatio="none" href="data:image/jpeg;base64,${photo.b64}"/></g>`
   );
 
-  const nameFull = String(cfg.name).slice(0, 16);
-  const colsOf = (str) => str.length * 6 - 1;
-  // The name is set on its own lines ("GeOrGe" / "Adel") so the cells can stay
-  // large next to a photograph this tall. Every glyph of the full name is drawn.
-  const nameLines = nameFull.split(/\s+/).filter(Boolean);
-  const widest = Math.max(...nameLines.map(colsOf));
+  // The whole name on one line, cells sized so it always fits the column.
+  const nameLines = [nameFull];
   const ncell = Math.min(18, Math.floor(avail / widest));
   const lineH = 7 * ncell;
-  const lineGap = Math.round(ncell * 1.6);
-  const blockH = nameLines.length * lineH + (nameLines.length - 1) * lineGap;
+  const lineGap = 0;
+  // Name, role and place read as one block, centred on the card's height.
+  const blockH = lineH + 62 + 36;
   const midY = Math.round(H / 2);
-  const ny = Math.round(midY - blockH / 2 - 20);
-  const roleY = ny + blockH + 62;
+  const ny = Math.round(midY - blockH / 2);
+  const roleY = ny + lineH + 62;
   const locY = roleY + 36;
   const noiseRng = rng(`graph:${cfg.username}`);
 
@@ -1505,8 +1509,12 @@ const data = await loadData(cfg);
 const photoLevels = await portraitLevels(path.join(ROOT, cfg.photo), 40);
 const photoCut = await portraitCut(path.join(ROOT, cfg.photoCut || cfg.photo), 40);
 // The hero card's photograph: the original file, natural size, embedded as-is.
-const REAL_PHOTO = { file: 'profile/assets/photo-real.jpg', w: 590, h: 1280, clipTop: 145 };
-const realPhoto = { ...REAL_PHOTO, b64: (await readFile(path.join(ROOT, REAL_PHOTO.file))).toString('base64') };
+const REAL_PHOTO = { file: 'profile/assets/photo-portrait.jpg', w: 943, h: 945, clipTop: 0, bare: true };
+const realPhoto = {
+  ...REAL_PHOTO,
+  scale: Number(process.env.PHOTO_SCALE || 1),
+  b64: (await readFile(path.join(ROOT, REAL_PHOTO.file))).toString('base64'),
+};
 
 await mkdir(CARDS, { recursive: true });
 if (process.env.CARDS_DIR) await mkdir(process.env.CARDS_DIR, { recursive: true });
