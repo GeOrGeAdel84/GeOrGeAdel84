@@ -1,8 +1,9 @@
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg">
-  <img src="profile/cards/header-dark.svg" alt="GeOrGe Adel — Implementation Manager at eSmartSoft, CAIRO, EGYPT" width="100%">
-</picture>
+<img src="profile/cards/header-dark.svg" alt="GeOrGe Adel — Implementation Manager at eSmartSoft, CAIRO, EGYPT" width="100%">
+</p>
+
+<p align="center">
+<a href="https://georgeadel84.github.io/GeOrGeAdel84/">These cards come in four colours, pick yours</a>
 </p>
 
 <p align="center">

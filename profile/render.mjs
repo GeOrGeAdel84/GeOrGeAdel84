@@ -1333,7 +1333,12 @@ function readmeBody(cfg, labels, scheme) {
   const blocks = [];
   const line = (inner) => `<p align="center">\n${inner}\n</p>`;
 
-  blocks.push(line(picture('header', alt('header'), '100%', scheme)));
+  blocks.push(line(picture('header', alt('header'), '100%', scheme || HEADER_SCHEME)));
+  blocks.push(
+    line(
+      `<a href="https://georgeadel84.github.io/GeOrGeAdel84/">These cards come in four colours, pick yours</a>`
+    )
+  );
   blocks.push(line(picture('about', alt('about'), '100%', scheme)));
   blocks.push(line(picture('stack', alt('stack'), '100%', scheme)));
   blocks.push(
@@ -1399,6 +1404,7 @@ const PALETTE = process.env.PALETTE; // preview only: render a single theme name
 // themes: the light card is white-on-white, the dark card frames it as a print.
 // The colour switcher's palette sets keep their own palette.
 const headerTheme = (t) => (PALETTE ? t : t === THEMES.dark ? THEMES.mixWhiteDark : t === THEMES.light ? THEMES.mixWhite : t);
+const HEADER_SCHEME = 'dark'; // the hero card is the dark one for everyone
 
 const builders = [
   (theme) => {
