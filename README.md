@@ -27,7 +27,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg">
-  <img src="profile/cards/stats-dark.svg" alt="Stats — 31 commits, 0 PRs, 0 issues, 4 stars, 4 repos" width="49%">
+  <img src="profile/cards/stats-dark.svg" alt="Stats — 31 commits, 1 PRs, 0 issues, 4 stars, 4 repos" width="49%">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg">
@@ -38,7 +38,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg">
-  <img src="profile/cards/streak-dark.svg" alt="Contributions — 36 total, current streak 1 days, longest 2 days" width="100%">
+  <img src="profile/cards/streak-dark.svg" alt="Contributions — 37 total, current streak 2 days, longest 2 days" width="100%">
 </picture>
 </p>
 
