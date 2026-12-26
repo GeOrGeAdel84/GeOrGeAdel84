@@ -31,7 +31,7 @@
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg">
-  <img src="profile/cards/languages-dark.svg" alt="Languages — HTML 54.0%, JavaScript 31.5%, Java 6.0%, CSS 4.9%, other 3.6%" width="49%">
+  <img src="profile/cards/languages-dark.svg" alt="Languages — HTML 53.9%, JavaScript 32.2%, Java 5.7%, CSS 4.7%, other 3.4%" width="49%">
 </picture>
 </p>
 
