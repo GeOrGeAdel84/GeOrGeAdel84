@@ -31,14 +31,14 @@
 </picture>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg">
-  <img src="profile/cards/languages-dark.svg" alt="Languages — HTML 46.1%, JavaScript 30.7%, Dart 9.4%, Java 4.9%, other 9.0%" width="49%">
+  <img src="profile/cards/languages-dark.svg" alt="Languages — HTML 45.8%, JavaScript 30.7%, Dart 9.4%, Java 4.9%, other 9.3%" width="49%">
 </picture>
 </p>
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg">
-  <img src="profile/cards/streak-dark.svg" alt="Contributions — 246 total, current streak 5 days, longest 5 days" width="100%">
+  <img src="profile/cards/streak-dark.svg" alt="Contributions — 246 total, current streak 0 days, longest 5 days" width="100%">
 </picture>
 </p>
 
